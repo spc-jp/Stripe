@@ -412,7 +412,7 @@ footer a {
       <div class="info-key">パスワード</div>
       <div class="info-value">
         <!-- ▼ ここにパスワードを入れてください -->
-        <span class="info-text pw-text" id="app-pw">XXXX-XXXX</span>
+        <span class="info-text pw-text" id="app-pw">kachi2025</span>
         <button class="copy-btn" onclick="copyText('app-pw', this)">コピー</button>
       </div>
     </div>
@@ -426,8 +426,8 @@ footer a {
   <div class="qr-card">
     <div class="qr-label">📱 スマホからアクセスする場合</div>
     <div class="qr-placeholder">
-      <!-- ▼ QRコード画像をここに入れてください -->
-      QRコードを<br>ここに配置<br>（画像タグで挿入）
+      <!-- アプリURLのQRコードを自動生成して表示 -->
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://kachi-mikke.pages.dev" alt="価値みっけ Pro QRコード" width="120" height="120" style="display: block;">
     </div>
     <p class="qr-note">カメラアプリで読み取るとアプリが開きます</p>
   </div>
@@ -469,16 +469,30 @@ footer a {
 </footer>
 
 <script>
+// Canvasのiframe環境でもコピーが動作するように調整しています
 function copyText(id, btn) {
   const text = document.getElementById(id).textContent.trim();
-  navigator.clipboard.writeText(text).then(() => {
+  
+  // iframe環境対策のためのフォールバック処理
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  document.body.appendChild(textArea);
+  textArea.select();
+  
+  try {
+    document.execCommand('copy');
     btn.textContent = 'コピー済 ✓';
     btn.classList.add('copied');
     setTimeout(() => {
       btn.textContent = 'コピー';
       btn.classList.remove('copied');
     }, 2000);
-  });
+  } catch (err) {
+    console.error('コピーに失敗しました', err);
+    alert('コピーに失敗しました。手動でコピーしてください。');
+  } finally {
+    document.body.removeChild(textArea);
+  }
 }
 </script>
 
